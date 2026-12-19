@@ -1,0 +1,100 @@
+<!doctype html>
+<html lang="ar" dir="rtl">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+  <meta http-equiv="Content-Security-Policy" content="default-src 'self'; script-src 'self'; worker-src 'self' blob:; img-src 'self' data: blob:; style-src 'self' 'unsafe-inline'; font-src 'self' data: blob:; connect-src 'self' blob:; form-action 'none'; object-src 'none'; base-uri 'none'">
+  <meta name="theme-color" content="#f6f7fb">
+  <meta name="description" content="أنشئ تقرير البندول البسيط بالإنكليزية من قراءاتك، مع دليل عربي للحسابات والمناقشة.">
+  <link rel="icon" href="./mark.svg">
+  <title>تقريرك | البندول البسيط</title>
+  <script type="module" crossorigin src="./assets/index-C1hm8PVF.js"></script>
+  <link rel="stylesheet" crossorigin href="./assets/index-CQ4xXtY9.css">
+</head>
+<body>
+  <div class="viewport">
+  <header><div class="wrap head">
+    <a class="brand" href="./"><img src="./mark.svg" alt="" width="42" height="42">تقريرك</a>
+    <div class="nav"><button id="help"><i data-i="help"></i> كيف يعمل؟</button><span></span>
+    <button id="privacy"><i data-i="shield"></i> خصوصية البيانات</button></div>
+  </div></header>
+  <main class="wrap">
+    <section class="hero">
+      <div><div class="eyebrow"><i data-i="atom"></i> مختبر الفيزياء الطبية</div>
+        <h1>تقرير البندول البسيط</h1>
+        <p>أدخل بياناتك وقراءاتك لتحصل على تقرير بالإنكليزية ودليل مناقشة بالعربية.</p>
+      </div>
+      <img src="./pendulum.svg" alt="" width="510" height="232">
+    </section>
+    <div class="workspace">
+      <section class="card editor" id="editor">
+        <nav id="steps" aria-label="خطوات إعداد التقرير">
+          <button data-step="0" aria-current="step"><b>1</b> البيانات</button><em></em>
+          <button data-step="1"><b>2</b> القراءات</button><em></em>
+          <button data-step="2"><b>3</b> التحميل</button>
+        </nav>
+        <form id="form" novalidate autocomplete="off">
+          <div class="panel" id="identity">
+            <h2><i data-i="person"></i> بيانات الطالب</h2>
+            <div class="fields">
+              <label>اسم الطالب<input name="student" dir="auto" placeholder="اكتب اسمك الكامل" maxlength="96" required></label>
+              <label>اسم الدكتور المشرف<input name="supervisor" dir="auto" placeholder="اكتب اسم المشرف" maxlength="96" required></label>
+              <label class="wide">اسم الجامعة<input name="university" dir="auto" required maxlength="96"><small id="other" hidden>أُخفي شعار جامعة القاسم الخضراء لاختلاف اسم الجامعة.</small></label>
+              <label>اسم الكلية<input name="college" dir="auto" required maxlength="96"></label>
+              <label>اسم القسم<input name="department" dir="auto" required maxlength="96"></label>
+              <label>المرحلة الدراسية<select name="stage"><option value="0">الأولى</option><option value="1">الثانية</option><option value="2">الثالثة</option><option value="3">الرابعة</option><option value="4">الخامسة</option><option value="5">السادسة</option></select></label>
+              <label>الشعبة <small>(اختياري)</small><input name="group" dir="auto" placeholder="مثلاً A" maxlength="14"></label>
+              <label class="wide">السنة الدراسية<input name="year" class="year" dir="ltr" required maxlength="15"></label>
+            </div>
+            <p class="hint"><i data-i="info"></i> تظهر أسماء الأشخاص كما تكتبها، وتُترجم بيانات الجامعة الافتراضية إلى الإنكليزية.</p>
+          </div>
+          <div class="panel" id="readings" hidden>
+            <h2><i data-i="timer"></i> القراءات المختبرية</h2>
+            <p>سجّل زمن <strong>20 ذبذبة كاملة</strong> بالثواني، مرتين لكل طول.</p>
+            <div class="modes"><button type="button" data-mode="own" aria-pressed="true">قراءاتي</button><button type="button" data-mode="example" aria-pressed="false">مثال تدريبي</button><button type="button" data-mode="empty" aria-pressed="false">جدول فارغ</button></div>
+            <p id="modeHint" class="note" hidden></p>
+            <table><thead><tr><th>الطول <small>سم</small></th><th>الزمن الأول <small>ث</small></th><th>الزمن الثاني <small>ث</small></th></tr></thead><tbody id="times"></tbody></table>
+            <p id="summary" class="hint"></p>
+          </div>
+          <div class="panel" id="ready" hidden>
+            <h2><i data-i="check"></i> ملفاتك جاهزة</h2>
+            <p id="message"></p>
+            <div class="downloads">
+              <button type="button" id="show" class="outline"><i data-i="eye"></i>معاينة التقرير</button>
+              <a id="english" class="file" download><i data-i="file"></i><span>تحميل التقرير الإنكليزي <bdi>PDF</bdi><small id="reportMeta"></small></span><i data-i="download"></i></a>
+              <a id="arabic" class="file" download><i data-i="book"></i><span>تحميل ملف الشرح العربي <bdi>PDF</bdi><small id="lessonMeta"></small></span><i data-i="download"></i></a>
+              <a id="archive" class="primary" download><i data-i="download"></i>تحميل الملفين معاً <bdi>ZIP</bdi></a>
+              <button type="button" id="copy"><i data-i="copy"></i>نسخ رسالة توضيحية</button>
+              <textarea id="manualCopy" readonly hidden></textarea>
+            </div>
+            <p class="hint">على iPhone، إذا انفتح الملف في تبويب، اختر مشاركة ثم حفظ في «الملفات».</p>
+          </div>
+          <div class="problem" role="alert" id="problem" hidden></div>
+          <div class="actions"><button type="submit" id="next" class="primary">إدخال القراءات <i data-i="arrow"></i></button>
+          <button type="button" id="back" hidden>السابق</button><button type="reset" id="reset" hidden>تقرير جديد</button></div>
+        </form>
+      </section>
+      <section class="card preview" id="preview">
+        <div class="toolbar"><h2><i data-i="eye"></i> معاينة التقرير</h2>
+          <button id="shuffle"><i data-i="shuffle"></i> تغيير التصميم</button></div>
+        <div class="surface">
+          <button id="enlarge" title="تكبير المعاينة" aria-label="تكبير المعاينة"><i data-i="expand"></i></button>
+          <button id="paper" aria-label="فتح معاينة التقرير"><canvas id="page"></canvas></button>
+          <span id="busy" role="status">جارٍ إعداد المعاينة…</span>
+        </div>
+        <div class="controls"><button data-move="-1" aria-label="الصفحة السابقة"><i data-i="right"></i></button>
+        <span class="counter" dir="ltr"></span><button data-move="1" aria-label="الصفحة التالية"><i data-i="left"></i></button></div>
+      </section>
+    </div>
+    <div class="local"><i data-i="shield"></i> حساباتك وملفاتك تُعالج داخل متصفحك فقط.</div>
+  </main>
+  </div>
+  <dialog id="info"><div class="toolbar"><h2 id="infoTitle"></h2><button data-close aria-label="إغلاق"><i data-i="close"></i></button></div><div id="explain"></div></dialog>
+  <dialog id="zoom"><div class="toolbar"><h2>معاينة التقرير</h2>
+    <div class="controls"><button data-move="-1" aria-label="الصفحة السابقة"><i data-i="right"></i></button><span class="counter" dir="ltr"></span><button data-move="1" aria-label="الصفحة التالية"><i data-i="left"></i></button></div>
+    <button id="magnify" aria-label="تغيير التكبير"><i data-i="expand"></i></button><button data-close aria-label="إغلاق"><i data-i="close"></i></button></div>
+    <div id="scroll"><canvas id="large"></canvas></div></dialog>
+  <footer><a href="https://www.instagram.com/5orlu/" dir="ltr" target="_blank" rel="noopener noreferrer"><bdi dir="rtl">فرقان</bdi> | <bdi dir="ltr">@5orlu</bdi></a></footer>
+  <noscript>فعّل جافاسكربت لتوليد التقرير محلياً.</noscript>
+</body>
+</html>
