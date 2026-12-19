@@ -4,11 +4,11 @@ import {lesson} from './lesson.js'
 import {graph} from './illustrations.js'
 import {paginate} from './design.js'
 
-export async function renderGuide({info,training,data},report){
+export async function renderGuide({info,training,data,lengths},report){
   const p=await printer([],guideTitle)
   const m=48,w=W-2*m,ar='vazirmatn400',strong='vazirmatn700'
   const blocks=[]
-  for(const section of lesson(report.design,data,training)){
+  for(const section of lesson(report.design,data,training,lengths)){
     const {id,start}=section
     const items=[]
     let h=0
@@ -57,7 +57,7 @@ export async function renderGuide({info,training,data},report){
       y+=block.h
       if(block.id==='graph'&&chart){
         const plot=[]
-        graph(p,plot,{...report.design,graphAlign:'center',graphWidth:0.91,graph:chart-10},data,w)
+        graph(p,plot,{...report.design,graphAlign:'center',graphWidth:0.91,graph:chart-10},data,w,lengths)
         p.place(page,plot,m,y+8)
         y+=chart
       }

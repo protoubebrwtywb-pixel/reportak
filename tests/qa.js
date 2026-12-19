@@ -2,7 +2,7 @@ import fs from 'node:fs/promises'
 import assert from 'node:assert/strict'
 import {defaults,order,sectionNames,title} from '../src/pendulum.js'
 import {choose,distance} from '../src/design.js'
-import {example,compute,cells} from '../src/physics.js'
+import {example,compute,cells,lengths,maxRows,fmt} from '../src/physics.js'
 import {renderGuide} from '../src/guide.js'
 import {renderReport} from '../src/report.js'
 
@@ -30,9 +30,11 @@ for(let i=0;i<count;i++){
   const info={...defaults,stage:i%6,group:i%3===0?'أ':'B',year:'2026–2027',
     student:i===5?long:i%10===1?arabic:i%10===2?english:'نور أحمد علي',supervisor:i%10===1?english:'د. سارة خالد'}
   if(i===5)Object.assign(info,{department:long,university:long,college:long,supervisor:long,group:'W'.repeat(14)})
-  const data=i%12===3?null:compute(i===9?example.toReversed():i===12?example.map(()=>[40,40]):i===16?example.map(()=>[0.0001,0.0001]):i===17?example.map(()=>[999.9999,999.9999]):example)
+  const variable=i>=20
+  const ls=!variable?lengths:i===21?[18.5,141.2]:i===22?[72,72,72]:i===23?[9999.998,9999.999]:i===24?[0.001,0.002]:Array.from({length:i%maxRows+1},(_,j)=>11.125+6.75*j)
+  const data=variable?(i%13===0?null:compute(ls.map(l=>[4*Math.sqrt(l),4*Math.sqrt(l)+0.1].map(t=>+t.toFixed(4))),ls)):i%12===3?null:compute(i===9?example.toReversed():i===12?example.map(()=>[40,40]):i===16?example.map(()=>[0.0001,0.0001]):i===17?example.map(()=>[999.9999,999.9999]):example)
   const d=choose(recent,313905+i*7507)
-  const args={info,training:!!data,data,design:d}
+  const args={info,training:!variable&&!!data,lengths:ls,data,design:d}
   const before=performance.now()
   try{
     const rep=await renderReport(args), guide=await renderGuide(args,rep)
@@ -51,8 +53,11 @@ for(let i=0;i<count;i++){
     const gs=guide.pages.flat().filter(c=>c.kind==='text').map(c=>c.str)
     const indexes=headingIds.map(id=>gs.indexOf(sectionNames[id][0]))
     assert.ok(indexes.every((x,i)=>x>=0&&(!i||x>indexes[i-1])))
+    assert.ok(rep.pages.flat().some(c=>c.str?.endsWith('n = '+ls.length)))
+    assert.ok(gs.some(t=>t.endsWith('n = '+ls.length)))
+    if(data)assert.ok(gs.includes('g = 4π² × '+ls[0]+' / T² ≈ '+fmt(data.rows[0].g)+' cm/s²'))
     const table=rep.pages[rep.pageMap.readings-1]
-    for(const val of cells(data).flat().filter(Boolean))assert.ok(table.some(c=>c.str===val))
+    for(const val of cells(data,ls).flat().filter(Boolean))assert.ok(table.some(c=>c.str===val))
     for(const [suffix,doc] of [['en',rep],['ar',guide]])await fs.writeFile('qa/batch/'+i+'-'+suffix+'.pdf',doc.bytes)
     if((i+1)%10===0)console.log(i+1,counts)
   }catch(e){console.error(i,d);throw e}

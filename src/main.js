@@ -1,7 +1,8 @@
 import './style.css'
 import {iconsInit,icon} from './icons.js'
 import {defaults} from './pendulum.js'
-import {lengths,example,compute,parseTime,fmt} from './physics.js'
+import {sheetEditor} from './sheets.js'
+import {fmt} from './physics.js'
 import {choose,fingerprint} from './design.js'
 import {delivery} from './delivery.js'
 
@@ -10,10 +11,8 @@ iconsInit()
 const form=$('form')
 const now=new Date(),start=now.getFullYear()-(now.getMonth()<8?1:0)
 for(const [k,v] of Object.entries({...defaults,year:start+'–'+(start+1)}))form.elements[k].defaultValue=v
-$('times').innerHTML=lengths.map((l,i)=>'<tr><td>'+l+'</td>'+[0,1].map(j=>
-  '<td><input dir="ltr" aria-label="الزمن '+(j?'الثاني':'الأول')+' لطول '+l+' سم" placeholder="—" inputmode="decimal" maxlength="8" enterkeyhint="'+(i===5&&j?'done':'next')+'"></td>').join('')+'</tr>').join('')
-const inputs=all('#times input'), panels=all('.panel')
-let step=0, mode='own',saved=[],selection,history=[],cache,packageLinks,active,page=1,drawId=0,revision=0,timer,locked=false
+const panels=all('.panel'),sheets=sheetEditor(change)
+let step=0,selection,history=[],cache,packageLinks,active,page=1,drawId=0,revision=0,timer,locked=false
 const generator=import('./report.js'),viewer=import('./viewer.js')
 function newDesign(){
   selection=choose(history)
@@ -33,41 +32,12 @@ function identity(validate=false){
   $('other').hidden=info.logo
   return info
 }
-function readings(validate=false){
-  if(mode==='example')return compute(example)
-  if(mode==='empty'||!inputs.some(i=>i.value.trim()))return null
-  const times=[]
-  for(const [i,field] of inputs.entries()){
-    try{
-      const val=parseTime(field.value)
-      if(i%2===0)times.push([])
-      times.at(-1).push(val)
-    }catch(e){
-      if(!validate)return null
-      field.setAttribute('aria-invalid','true');field.focus()
-      throw Error(field.value.trim()?e.message:'أكمل القراءتين لكل طول، أو اختر «جدول فارغ».')
-    }
-  }
-  return compute(times)
-}
-function args(){return {info:identity(),data:readings(),training:mode==='example',design:selection}}
+function args(){return {info:identity(),...sheets.read(),design:selection}}
 function problem(msg=''){$('problem').textContent=msg;$('problem').hidden=!msg}
 function release(){
   packageLinks?.release();packageLinks=null
   for(const id of ['english','arabic','archive'])$(id).removeAttribute('href')
   $('manualCopy').hidden=true
-}
-function setMode(next){
-  if(mode==='own')saved=inputs.map(f=>f.value)
-  mode=next
-  inputs.forEach((f,i)=>{
-    f.value=mode==='example'?example.flat()[i]:mode==='own'?(saved[i]||''):''
-    f.disabled=mode!=='own';f.removeAttribute('aria-invalid')
-  })
-  all('[data-mode]').forEach(b=>b.setAttribute('aria-pressed',String(b.dataset.mode===mode)))
-  $('modeHint').hidden=mode==='own'
-  $('modeHint').textContent=mode==='example'?'هذه أزمنة تدريبية من التقرير النموذجي. ستظهر كذلك في الملفين.':'ستحصل على جدول ومحاور فارغة دون نتائج تجريبية.'
-  change(true)
 }
 function switchStep(n,scroll=true){
   problem();step=n
@@ -87,7 +57,7 @@ function navigate(n){
     if(n>0)identity(true)
     if(n===2){
       if(step===0){switchStep(1);$('summary').textContent='اختر نوع البيانات أولاً ثم أنشئ الملفين.';return}
-      readings(true)
+      sheets.read(true)
       return prepare()
     }
     switchStep(n)
@@ -140,10 +110,16 @@ async function refresh(){
 }
 function change(immediate=false){
   revision++;drawId++;applyControls();release();cache=null;clearTimeout(timer);problem()
-  const a=readings()
   identity()
-  const partial=mode==='own'&&inputs.some(f=>f.value)&&!a
-  $('summary').textContent=a?(a.bySlope?'متوسط التعجيل '+fmt(a.avg)+' سم/ث²، ومن الميل '+fmt(a.bySlope)+' سم/ث².':'الميل غير موجب. راجع ترتيب الأطوال والأزمنة.'):(partial?'أكمل جميع القراءات لتحديث الجدول والحسابات.':'إذا تركت الخانات كلها فارغة، سيُنشأ جدول فارغ دون نتائج.')
+  let values
+  try{values=sheets.read()}catch(e){
+    $('summary').textContent=e.message
+    $('busy').textContent='أكمل الأطوال لتحديث المعاينة.'
+    $('page').width=1
+    return
+  }
+  const {data:a,partial}=values
+  $('summary').textContent=a?'متوسط التعجيل '+fmt(a.avg)+' سم/ث². '+(a.m===null?'يلزم طولان مختلفان لحساب الميل.':a.bySlope?'من الميل '+fmt(a.bySlope)+' سم/ث².':'الميل غير موجب. راجع الأطوال والأزمنة.'):(partial?'أكمل الزمنين لكل صف لتحديث الجدول والحسابات.':'إذا تركت الأزمنة كلها فارغة، سيُنشأ جدول بالأطوال فقط.')
   $('busy').textContent='جارٍ تحديث المعاينة…'
   timer=setTimeout(refresh,immediate?0:540)
 }
@@ -172,12 +148,11 @@ async function prepare(){
     locked=false;all('[data-lock]').forEach(b=>{b.disabled=false;delete b.dataset.lock})
   }
 }
-all('[data-mode]').forEach(b=>b.onclick=()=>setMode(b.dataset.mode))
 all('[data-step]').forEach(b=>b.onclick=()=>navigate(+b.dataset.step))
-form.oninput=e=>{e.target.removeAttribute('aria-invalid');change()}
+form.oninput=e=>{if(e.target===$('sheet'))return;e.target.removeAttribute('aria-invalid');change()}
 form.onsubmit=e=>{e.preventDefault();if(step<2)navigate(step+1)}
 form.onreset=()=>setTimeout(()=>{
-  saved=[];mode='empty';newDesign();page=1;switchStep(0);setMode('own')
+  sheets.reset();newDesign();page=1;switchStep(0);change(true)
 },0)
 $('back').onclick=()=>navigate(step-1)
 $('shuffle').onclick=()=>{
@@ -210,7 +185,7 @@ function explain(title,...lines){
 }
 $('help').onclick=()=>explain('كيف يعمل تقريرك؟',
   '1. اكتب اسمك واسم المشرف وراجع معلومات الجامعة والمرحلة. الأسماء التي تكتبها تبقى بلغتها الأصلية.',
-  '2. أدخل زمن 20 ذبذبة مرتين لكل طول، أو اختر الجدول الفارغ أو مثال التدريب. الرسم يضع الطول على المحور الأفقي ومربع الزمن الدوري على العمودي.',
+  '2. عدّل الطول أو أضف صفاً واحذفه. يمكنك إنشاء عدة جداول وإصدار تقرير مستقل لكل جدول باختياره. أدخل زمن 20 ذبذبة مرتين لكل طول، أو اختر الجدول الفارغ أو مثال التدريب. الرسم يضع الطول على المحور الأفقي ومربع الزمن الدوري على العمودي.',
   '3. تصفّح المعاينة وغيّر التصميم إن رغبت. اختلاف التنسيق لا يغيّر النتائج ولا يثبت أصالة العمل العلمي. أنشئ الملفين واقرأ دليل المناقشة قبل التسليم.')
 $('privacy').onclick=()=>explain('خصوصية البيانات',
   'يجري حساب القراءات وإنشاء ملفات PDF وZIP في متصفحك. لا يرسل الموقع اسمك أو قراءاتك إلى خادم، ولا يستخدم أدوات تتبّع أو تخزيناً دائماً لمدخلاتك.',

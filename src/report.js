@@ -95,7 +95,7 @@ function typeset(p,d,sections,data,only){
           p.text(items,item.math,normal,size,0,h+size,width,'center',!!(d.accent&4));h+=size*1.47
         }else{
           const fig=[]
-          const height=item.apparatus?apparatus(p,fig,d,item.apparatus,width):item.table?table(p,fig,d,data,width):graph(p,fig,d,data,width)
+          const height=item.apparatus?apparatus(p,fig,d,item.apparatus,width):item.table?table(p,fig,d,data,width,item.ls):graph(p,fig,d,data,width,item.ls)
           p.place(items,fig,0,h+2);h+=height+5
         }
       }
@@ -104,9 +104,9 @@ function typeset(p,d,sections,data,only){
   }
   return blocks
 }
-export async function renderReport({design,info,data,training=false}){
+export async function renderReport({design,info,data,training=false,lengths}){
   const p=await printer([design.body+'400',design.heading+'700'],title,info.logo!==false)
-  const sections=content(design,data,training)
+  const sections=content(design,data,training,lengths)
   let d={...design},pages,capacity
   for(let attempt=0;attempt<=5;attempt++){
     capacity=H-d.top-55
@@ -135,7 +135,7 @@ export async function renderReport({design,info,data,training=false}){
     // Increase cell height before leaving a deep blank area below a table.
     const tab=blocks.find(b=>b.id==='readings'&&!b.continuation)
     if(tab&&capacity-used>84){
-      const row=Math.min(39,d.row+Math.floor((capacity-used-32)/7))
+      const row=Math.min(39,d.row+Math.floor((capacity-used-32)/(sections.readings.find(item=>item.table).ls.length+1)))
       const expanded=typeset(p,{...d,row},sections,data,'readings')[0]
       used+=expanded.h-tab.h
       Object.assign(tab,expanded)
@@ -160,4 +160,3 @@ export async function renderReport({design,info,data,training=false}){
   })
   return {...await p.finish(),pageMap,design:d,fingerprint:fingerprint(d)}
 }
-

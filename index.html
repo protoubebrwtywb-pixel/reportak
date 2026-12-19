@@ -51,7 +51,20 @@
             <p>سجّل زمن <strong>20 ذبذبة كاملة</strong> بالثواني، مرتين لكل طول.</p>
             <div class="modes"><button type="button" data-mode="own" aria-pressed="true">قراءاتي</button><button type="button" data-mode="example" aria-pressed="false">مثال تدريبي</button><button type="button" data-mode="empty" aria-pressed="false">جدول فارغ</button></div>
             <p id="modeHint" class="note" hidden></p>
-            <table><thead><tr><th>الطول <small>سم</small></th><th>الزمن الأول <small>ث</small></th><th>الزمن الثاني <small>ث</small></th></tr></thead><tbody id="times"></tbody></table>
+            <div id="sheets">
+              <div class="sheet-tools">
+                <select id="sheet" aria-label="الجدول الحالي"></select>
+                <button type="button" id="addSheet"><i data-i="plus"></i>إضافة جدول</button>
+                <button type="button" id="removeSheet"><i data-i="trash"></i>حذف الجدول</button>
+              </div>
+              <small id="sheetHint">عدّل الطول بالسنتيمتر أو أضف صفاً لكل قياس جديد.</small>
+            </div>
+            <table aria-label="الأطوال وأزمنة 20 ذبذبة"><thead><tr><th>الطول <small>سم</small></th><th>الزمن الأول <small>ث</small></th><th>الزمن الثاني <small>ث</small></th><th id="deleteColumn" aria-label="حذف الصف"></th></tr></thead><tbody id="times"></tbody></table>
+            <div id="rowTools">
+              <button type="button" id="addRow"><i data-i="plus"></i>إضافة صف</button>
+              <button type="button" id="undoRow" hidden>تراجع عن الحذف</button>
+              <small id="rowCount" aria-live="polite"></small>
+            </div>
             <p id="summary" class="hint"></p>
           </div>
           <div class="panel" id="ready" hidden>

@@ -90,7 +90,21 @@ canvas{background:white;display:block;width:100%;height:auto}
 table{border-collapse:collapse;width:100%;margin-top:15px;font-size:14px;text-align:center;table-layout:fixed}
 th,td{padding:6px}
 th{font-weight:600}
-td:first-child,th:first-child{width:21%;color:#535d74}
+#sheets{margin-top:14px}
+.sheet-tools,#rowTools{display:flex;align-items:center;gap:10px;flex-wrap:wrap}
+.sheet-tools select{flex:1;min-width:92px;height:42px;margin:0;padding-inline:10px 29px}
+.sheet-tools button,#rowTools button,td button{color:var(--primary);font-size:14px;gap:4px;min-height:42px;border-radius:9px;padding:5px 9px}
+#addSheet,#addRow{background:var(--highlight)}
+#removeSheet,td button{color:#ad3452}
+#removeSheet:hover,td button:enabled:hover{background:#fff1f3}
+.sheet-tools svg,#rowTools svg,td svg{width:17px;height:17px}
+#sheetHint{display:block;margin-top:9px}
+#rowTools{margin-top:8px}
+#rowCount{margin-inline-start:auto}
+#deleteColumn,td:has(button){width:42px;padding-inline:0}
+td button{width:100%}
+#times td:first-child input:enabled{background:#f8f8ff;color:#38338a;font-weight:650}
+td:first-child,th:first-child{width:26%;color:#535d74}
 td:first-child{font-size:16px;font-weight:600}
 td input{text-align:center;margin:0;height:43px;padding:6px}
 td input:disabled{opacity:1;color:#454675;background:#f4f5fb;-webkit-text-fill-color:#454675}
@@ -140,10 +154,14 @@ body:has(dialog[open]) .viewport{overflow:hidden}
   form{padding:18px 16px}.fields{gap:14px 10px}.fields label:nth-child(-n+3),.fields label:nth-child(4),.fields label:nth-child(5){grid-column:1/-1}
   .toolbar{padding:13px 15px}#shuffle{padding-inline:9px}.counter{min-width:32px}
   #zoom .toolbar{gap:5px;padding-inline:9px}#zoom h2{font-size:14px}#zoom .controls{gap:3px}#zoom button{width:31px;height:34px}
+  .sheet-tools,#rowTools{gap:5px}.sheet-tools button,#rowTools button{font-size:13px;padding-inline:5px}
+  .sheet-tools select{min-width:85px;padding-inline:6px 22px;background-position:10px 50%,15px 50%}
+  #deleteColumn,td:has(button){width:36px}td input{padding-inline:1px}
   th{font-size:12.5px}th small{font-size:11px}td,th{padding:5px 3px}.modes button{font-size:13px}
   .file{gap:8px;padding:10px;font-size:14px}
 }
 @media(max-width:355px){
+ .sheet-tools button i{display:none}
  .brand{font-size:22px}.brand img{width:30px;height:30px}.nav{font-size:11px;gap:8px}#steps{padding-inline:10px}#steps button{gap:4px;font-size:12px}
  .toolbar h2{font-size:15px}.toolbar h2 i{display:none}#shuffle{font-size:12px}h1{font-size:19px}
 }
