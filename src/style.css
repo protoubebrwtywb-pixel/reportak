@@ -90,6 +90,17 @@ canvas{background:white;display:block;width:100%;height:auto}
 table{border-collapse:collapse;width:100%;margin-top:15px;font-size:14px;text-align:center;table-layout:fixed}
 th,td{padding:6px}
 th{font-weight:600}
+.cycle-tools{display:flex;gap:9px;align-items:center;flex-wrap:wrap;margin-top:16px}
+.cycle-tools select{flex:1;min-width:163px;margin:0;height:43px;padding-inline:9px 27px}
+#customCycles{max-width:80px;margin:0;height:43px;text-align:center}
+#results{border-block:1px solid var(--border);margin-top:12px;padding-block:9px}
+#results summary{color:var(--primary);font-weight:600;cursor:pointer;font-size:14px;padding-block:4px}
+#restoreExample{display:flex;color:var(--primary);font-size:14px;min-height:42px}
+.result-scroll{overflow-x:auto;direction:ltr}
+#results table{min-width:320px;font-variant-numeric:tabular-nums;table-layout:auto;font-size:clamp(11px,3.2vw,14px);margin-top:5px}
+#results td,#results th{width:auto;font-size:inherit;padding:6px 2px;white-space:nowrap}
+#results tr:nth-child(even){background:var(--surface)}
+#formula{display:block;text-align:center;margin:6px 0}
 #sheets{margin-top:14px}
 .sheet-tools,#rowTools{display:flex;align-items:center;gap:10px;flex-wrap:wrap}
 .sheet-tools select{flex:1;min-width:92px;height:42px;margin:0;padding-inline:10px 29px}

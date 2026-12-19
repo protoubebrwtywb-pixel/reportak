@@ -95,7 +95,7 @@ function typeset(p,d,sections,data,only){
           p.text(items,item.math,normal,size,0,h+size,width,'center',!!(d.accent&4));h+=size*1.47
         }else{
           const fig=[]
-          const height=item.apparatus?apparatus(p,fig,d,item.apparatus,width):item.table?table(p,fig,d,data,width,item.ls):graph(p,fig,d,data,width,item.ls)
+          const height=item.apparatus?apparatus(p,fig,d,item.apparatus,width):item.table?table(p,fig,d,data,width,item.ls,item.count):graph(p,fig,d,data,width,item.ls)
           p.place(items,fig,0,h+2);h+=height+5
         }
       }
@@ -104,9 +104,9 @@ function typeset(p,d,sections,data,only){
   }
   return blocks
 }
-export async function renderReport({design,info,data,training=false,lengths}){
+export async function renderReport({design,info,data,training=false,lengths,cycles}){
   const p=await printer([design.body+'400',design.heading+'700'],title,info.logo!==false)
-  const sections=content(design,data,training,lengths)
+  const sections=content(design,data,training,lengths,data?.cycles??cycles)
   let d={...design},pages,capacity
   for(let attempt=0;attempt<=5;attempt++){
     capacity=H-d.top-55

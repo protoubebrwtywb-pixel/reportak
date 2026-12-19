@@ -4,11 +4,11 @@ import {lesson} from './lesson.js'
 import {graph} from './illustrations.js'
 import {paginate} from './design.js'
 
-export async function renderGuide({info,training,data,lengths},report){
+export async function renderGuide({info,training,data,lengths,cycles},report){
   const p=await printer([],guideTitle)
   const m=48,w=W-2*m,ar='vazirmatn400',strong='vazirmatn700'
   const blocks=[]
-  for(const section of lesson(report.design,data,training,lengths)){
+  for(const section of lesson(report.design,data,training,lengths,data?.cycles??cycles)){
     const {id,start}=section
     const items=[]
     let h=0
@@ -21,7 +21,7 @@ export async function renderGuide({info,training,data,lengths},report){
     if(!blocks.length){
       para(guideTitle,20,strong,true)
       if(info.student)para(info.student,13,strong)
-      para(training?'بيانات تدريبية من النموذج المرفق، لا تمثّل قياسات الطالب.':data?'هذا الشرح مبني على القراءات المدخلة في جدولك.':'نسخة بجدول فارغ من دون نتائج تجريبية.',12,ar,training)
+      para(training?'بيانات تدريبية قابلة للتعديل، لا تمثّل قياسات الطالب.':data?'هذا الشرح مبني على القراءات المدخلة في جدولك.':'نسخة بجدول فارغ من دون نتائج تجريبية.',12,ar,training)
       h+=10
     }
     if(start){

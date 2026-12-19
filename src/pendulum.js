@@ -1,4 +1,4 @@
-import {fmt,rowLengths} from './physics.js'
+import {fmt,rowLengths,cycles} from './physics.js'
 export const title='The Simple Pendulum'
 export const guideTitle='دليل فهم ومناقشة تقرير البندول البسيط'
 export const defaults={university:'جامعة القاسم الخضراء',college:'كلية العلوم',department:'قسم علوم الحياة'}
@@ -20,14 +20,14 @@ export const resultText=a=>fmt(a.avg)+' ± '+fmt(a.sd)+' cm/s²'
 export function worked(a){
   const r=a.rows[0],t=Number(r.t.toFixed(5))
   return [
-    't mean = ('+r.a+' + '+r.b+') / 2 = '+t+' s',
-    'T = '+t+' / 20 ≈ '+fmt(r.T,6)+' s',
+    't avg = ('+r.a+' + '+r.b+') / 2 = '+t+' s',
+    'T = '+t+' / '+a.cycles+' ≈ '+fmt(r.T,6)+' s',
     'T² ≈ '+fmt(r.q,6)+' s²',
     'g = 4π² × '+r.L+' / T² ≈ '+fmt(r.g)+' cm/s²'
   ]
 }
 export const slopeText=a=>'m ≈ '+fmt(a.m,6)+' s²/cm'+(a.bySlope?'     g ≈ '+fmt(a.bySlope)+' cm/s²':'')
-export function content(d,a,training,blank){
+export function content(d,a,training,blank,count=a?.cycles??cycles){
   const ls=rowLengths(a,blank), n=ls.length
   const pick=(i,...items)=>items[d.words[i]]
   const positive=a?.bySlope!=null
@@ -59,14 +59,15 @@ export function content(d,a,training,blank){
       pick(3,'3. Displace the bob by about 10° and release it without a push. Start timing at a crossing of the mark.',
         '3. Release the bob gently from about 10° to the vertical. Start the stopwatch as the bob passes the mark.',
         '3. Draw the bob aside through a small angle of about 10°. Let go without pushing and start at the marked crossing.'),
-      '4. Count 20 complete oscillations. Stop at the mark in the starting direction. Repeat and record both times.',
+      '4. Count '+count+' complete oscillation'+(count===1?'':'s')+'. Stop at the mark in the starting direction. Repeat and record both times.',
       '5. Check the length for each row in the table. Adjust the thread as needed and repeat both trials at each new setting.'],
-    readings:[training?'Illustrative times from the sample report. These are not student measurements.':a?
-      'Each trial times 20 complete oscillations. Calculations use unrounded values.':
-      'No times supplied. Enter two trials of 20 oscillations at each length before calculating results.',
-      {table:true,ls},math('t mean = (t₁ + t₂) / 2       T = t mean / 20       g = 4π²L / T²')],
+    readings:[training?'Practice data only. These times are for calculation exercises.':a?
+      'Complete oscillations per trial: '+count+'. Calculations use unrounded values.':
+      'No times supplied. Enter two times at each length. Complete oscillations per trial: '+count+'.',
+      {table:true,ls,count},math('t avg = (t₁ + t₂) / 2       T = t avg / '+count+'       g = 4π²L / T²')],
     calculation:[sub(a?'Calculation at L = '+ls[0]+' cm':'How to process each row'),
-      ...(a?worked(a).map(math):['Average the two times, divide by 20 and square the period. Divide 4π²L by this square to find the acceleration at that length. Keep the full precision until the end.']),
+      ...(a?worked(a).map(math):['Average the two times, divide by '+count+' and square the period. Divide 4π²L by this square to find the acceleration at that length. Keep the full precision until the end.']),
+      ...(a?['Individual g values in row order (cm/s²): '+a.rows.map(r=>fmt(r.g)).join(', ')+'.']:[]),
       sub('Mean and spread of the estimates'),
       math('G = Σgᵢ / n       V = Σ(gᵢ − G)² / n       S = √V       n = '+n),
       'Each g value is one estimate. G is their mean, V is the variance of the estimates and S is their standard deviation.',
@@ -93,12 +94,12 @@ export function content(d,a,training,blank){
       'At the same location and small amplitude, a longer pendulum has a longer period. Doubling L multiplies T by √2.')],
     errors:[sub('Sources of error'),
       d.explain?'Starting late or stopping early reduces the measured period and raises the calculated g. Measuring to the bottom of the bob overestimates L and also raises g.':
-      'Reaction time, parallax and an incorrect reference point for L can change the result. Timing 20 cycles reduces the relative influence of start and stop delays.'],
+      'Reaction time, parallax and an incorrect reference point for L can change the result. Use the same crossing direction to start and stop the timer.'],
     conclusion:[a?context+'the mean and standard deviation give '+resultText(a)+'. '+
       (a.m===null?'Use at least two distinct lengths to obtain a slope.':positive?'The fit gives '+fmt(a.bySlope)+' cm/s². '+(new Set(ls).size===2?'Two distinct lengths alone cannot test linearity.':consistent?'The observed trend is close to linear.':'The scatter about the line warrants a check of the readings.'):'The slope does not support a physical value of g. The observations should be checked.'):
       'The expected relationship is T² proportional to L at small amplitudes. Numerical conclusions require measured times for the selected lengths.'],
     refs:['Medical Physics Laboratory, First Class, Second Course. College of Pharmacy, Mustansiriyah University, pp. 2–5.',
-      ...(training?['Simple Pendulum Sample Report, p. 3. Illustrative timing data.']:[])]
+      ...(training?['Classroom worksheet, simple pendulum. Practice calculations.']:[])]
   }
 }
 
@@ -122,6 +123,6 @@ export const enrichment={
   ],
   discussion:[
     sub('Why time several oscillations?'),
-    'The reaction delay occurs at the start and stop of the entire interval. Dividing that interval by 20 reduces the effect of a given timing error on the period of one oscillation.'
+    'The reaction delay occurs at the start and stop of the entire interval. Dividing that interval by the number of cycles reduces the effect of a given timing error on the period of one oscillation.'
   ]
 }

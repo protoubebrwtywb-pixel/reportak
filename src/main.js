@@ -112,14 +112,19 @@ function change(immediate=false){
   revision++;drawId++;applyControls();release();cache=null;clearTimeout(timer);problem()
   identity()
   let values
+  $('results').hidden=true
   try{values=sheets.read()}catch(e){
     $('summary').textContent=e.message
-    $('busy').textContent='أكمل الأطوال لتحديث المعاينة.'
+    $('busy').textContent='راجع القيم لتحديث المعاينة.'
     $('page').width=1
     return
   }
   const {data:a,partial}=values
-  $('summary').textContent=a?'متوسط التعجيل '+fmt(a.avg)+' سم/ث². '+(a.m===null?'يلزم طولان مختلفان لحساب الميل.':a.bySlope?'من الميل '+fmt(a.bySlope)+' سم/ث².':'الميل غير موجب. راجع الأطوال والأزمنة.'):(partial?'أكمل الزمنين لكل صف لتحديث الجدول والحسابات.':'إذا تركت الأزمنة كلها فارغة، سيُنشأ جدول بالأطوال فقط.')
+  if(a)sheets.showResults(a)
+  if(a){
+    const slope=a.m===null?'يلزم طولان مختلفان لحساب الميل.':a.bySlope?'التعجيل من الميل '+fmt(a.bySlope)+' سم/ث².':'الميل غير موجب. راجع الأطوال والأزمنة.'
+    $('summary').textContent=slope+' متوسط التعجيل '+fmt(a.avg)+' سم/ث².'
+  }else $('summary').textContent=partial?'أكمل الزمنين لكل صف لتحديث الجدول والحسابات.':'إذا تركت الأزمنة كلها فارغة، سيُنشأ جدول بالأطوال فقط.'
   $('busy').textContent='جارٍ تحديث المعاينة…'
   timer=setTimeout(refresh,immediate?0:540)
 }
@@ -149,7 +154,7 @@ async function prepare(){
   }
 }
 all('[data-step]').forEach(b=>b.onclick=()=>navigate(+b.dataset.step))
-form.oninput=e=>{if(e.target===$('sheet'))return;e.target.removeAttribute('aria-invalid');change()}
+form.oninput=e=>{if(e.target===$('sheet')||e.target===$('cycles'))return;e.target.removeAttribute('aria-invalid');change()}
 form.onsubmit=e=>{e.preventDefault();if(step<2)navigate(step+1)}
 form.onreset=()=>setTimeout(()=>{
   sheets.reset();newDesign();page=1;switchStep(0);change(true)
@@ -185,7 +190,7 @@ function explain(title,...lines){
 }
 $('help').onclick=()=>explain('كيف يعمل تقريرك؟',
   '1. اكتب اسمك واسم المشرف وراجع معلومات الجامعة والمرحلة. الأسماء التي تكتبها تبقى بلغتها الأصلية.',
-  '2. عدّل الطول أو أضف صفاً واحذفه. يمكنك إنشاء عدة جداول وإصدار تقرير مستقل لكل جدول باختياره. أدخل زمن 20 ذبذبة مرتين لكل طول، أو اختر الجدول الفارغ أو مثال التدريب. الرسم يضع الطول على المحور الأفقي ومربع الزمن الدوري على العمودي.',
+  '2. عدّل الطول أو أضف صفاً واحذفه. يمكنك إنشاء عدة جداول وإصدار تقرير مستقل لكل جدول باختياره. اختر عدد الذبذبات الذي قسته فعلاً وأدخل الوقت الكلي بالثواني مرتين لكل طول، أو اختر الجدول الفارغ أو مثال التدريب. الرسم يضع الطول على المحور الأفقي ومربع الزمن الدوري على العمودي.',
   '3. تصفّح المعاينة وغيّر التصميم إن رغبت. اختلاف التنسيق لا يغيّر النتائج ولا يثبت أصالة العمل العلمي. أنشئ الملفين واقرأ دليل المناقشة قبل التسليم.')
 $('privacy').onclick=()=>explain('خصوصية البيانات',
   'يجري حساب القراءات وإنشاء ملفات PDF وZIP في متصفحك. لا يرسل الموقع اسمك أو قراءاتك إلى خادم، ولا يستخدم أدوات تتبّع أو تخزيناً دائماً لمدخلاتك.',

@@ -48,9 +48,20 @@
           </div>
           <div class="panel" id="readings" hidden>
             <h2><i data-i="timer"></i> القراءات المختبرية</h2>
-            <p>سجّل زمن <strong>20 ذبذبة كاملة</strong> بالثواني، مرتين لكل طول.</p>
+
             <div class="modes"><button type="button" data-mode="own" aria-pressed="true">قراءاتي</button><button type="button" data-mode="example" aria-pressed="false">مثال تدريبي</button><button type="button" data-mode="empty" aria-pressed="false">جدول فارغ</button></div>
+            <div class="cycle-tools">
+              <label for="cycles">عدد الذبذبات</label>
+              <select id="cycles">
+                <option value="10">10 — نموذج الدكتورة</option>
+                <option value="20">20 — الملزمة</option>
+                <option value="custom">عدد مخصّص</option>
+              </select>
+              <input id="customCycles" dir="ltr" inputmode="numeric" placeholder="العدد" aria-label="عدد الذبذبات المخصّص" hidden>
+            </div>
+            <p id="timingHint"></p>
             <p id="modeHint" class="note" hidden></p>
+            <button id="restoreExample" type="button" hidden>استعادة مثال الدكتورة</button>
             <div id="sheets">
               <div class="sheet-tools">
                 <select id="sheet" aria-label="الجدول الحالي"></select>
@@ -59,12 +70,20 @@
               </div>
               <small id="sheetHint">عدّل الطول بالسنتيمتر أو أضف صفاً لكل قياس جديد.</small>
             </div>
-            <table aria-label="الأطوال وأزمنة 20 ذبذبة"><thead><tr><th>الطول <small>سم</small></th><th>الزمن الأول <small>ث</small></th><th>الزمن الثاني <small>ث</small></th><th id="deleteColumn" aria-label="حذف الصف"></th></tr></thead><tbody id="times"></tbody></table>
+            <table aria-label="الأطوال وزمن المحاولتين"><thead><tr><th>الطول <small>سم</small></th><th>الزمن الأول <small>ث</small></th><th>الزمن الثاني <small>ث</small></th><th id="deleteColumn" aria-label="حذف الصف"></th></tr></thead><tbody id="times"></tbody></table>
             <div id="rowTools">
               <button type="button" id="addRow"><i data-i="plus"></i>إضافة صف</button>
               <button type="button" id="undoRow" hidden>تراجع عن الحذف</button>
               <small id="rowCount" aria-live="polite"></small>
             </div>
+            <details id="results" hidden>
+              <summary>حسابات الجدول</summary>
+              <div class="result-scroll"><table aria-label="النتائج المحسوبة" dir="ltr">
+                <thead><tr><th>L (cm)</th><th>t₁ (s)</th><th>t₂ (s)</th><th>t avg (s)</th><th>T (s)</th><th>T² (s²)</th></tr></thead>
+                <tbody id="calculated"></tbody>
+              </table></div>
+              <small id="formula" dir="ltr"></small>
+            </details>
             <p id="summary" class="hint"></p>
           </div>
           <div class="panel" id="ready" hidden>

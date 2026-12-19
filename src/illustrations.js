@@ -1,4 +1,4 @@
-import {cells,fmt,rowLengths} from './physics.js'
+import {cells,fmt,rowLengths,slopeInterval} from './physics.js'
 export const normal='arimo400', bold='arimo700'
 export function apparatus(p,out,d,items,w){
   const fw=d.figure, tx=d.figureSide?0:fw+15, left=d.figureSide?w-fw:0
@@ -28,8 +28,8 @@ export function apparatus(p,out,d,items,w){
   return h+2
 }
 
-export function table(p,out,d,a,w,blank){
-  const labels=['L','t₁','t₂','t mean','T','T²','g'],units=['cm','s','s','s','s','s²','cm/s²']
+export function table(p,out,d,a,w,blank,count){
+  const labels=['L','t₁','t₂','t avg','T = t avg / '+count,'T²'],units=['cm','s','s','s','s','s²']
   const vals=cells(a,blank),n=vals.length,rh=Math.min(d.row,480/(n+1)),hh=rh+10
   let size=Math.min(11.5,d.size-0.4)
   function widths(){
@@ -37,15 +37,15 @@ export function table(p,out,d,a,w,blank){
       ...vals.map(row=>p.width(row[i],normal,size)))+10)
   }
   while(widths().reduce((s,n)=>s+n,0)>w&&size>8)size-=0.25
-  const ws=widths(),spare=(w-ws.reduce((s,n)=>s+n))/7
+  const ws=widths(),spare=(w-ws.reduce((s,n)=>s+n))/labels.length
   const height=hh+n*rh, grid=d.table===0||d.table===2
   let x=0
-  for(let i=0;i<7;i++){
+  for(let i=0;i<labels.length;i++){
     const col=ws[i]+spare
     if(grid||i===1||i===4)p.line(out,x,0,x,height,0.55)
     p.text(out,labels[i],bold,size,x,hh/2-1,col,'center',d.table!==2)
     p.text(out,units[i],normal,9,x,hh/2+10,col,'center')
-    for(let j=0;j<n;j++)p.text(out,vals[j][i],normal,size,x,hh+rh*(j+0.5)+size*0.34,col,'center',i===6&&d.table===2)
+    for(let j=0;j<n;j++)p.text(out,vals[j][i],normal,size,x,hh+rh*(j+0.5)+size*0.34,col,'center',i===5&&d.table===2)
     x+=col
   }
   if(grid)p.line(out,w,0,w,height,0.55)
@@ -99,12 +99,13 @@ export function graph(p,out,d,a,w,blank){
     const low=predicted(lo),high=predicted(hi)
     const start=low<0?-a.intercept/a.m:lo,end=high<0?-a.intercept/a.m:hi
     p.line(out,x(start),y(Math.max(0,low)),x(end),y(Math.max(0,high)),1.25,true)
-    if(a.bySlope&&x(lo)-left>16&&low>=0&&y(low)-y(high)>20){
-      p.line(out,x(lo),y(low),x(hi),y(low),0.75,false,true)
-      p.line(out,x(hi),y(low),x(hi),y(high),0.75,false,true)
-      p.text(out,'C',bold,9,x(lo)-13,y(low)+2,10)
+    const c=slopeInterval(a,rowLengths(a)).lo,level=predicted(c)
+    if(a.bySlope&&x(c)-left>16&&level>=0&&y(level)-y(high)>20){
+      p.line(out,x(c),y(level),x(hi),y(level),0.75,false,true)
+      p.line(out,x(hi),y(level),x(hi),y(high),0.75,false,true)
+      p.text(out,'C',bold,9,x(c)-13,y(level)+2,10)
       p.text(out,'A',bold,9,x(hi)+6,y(high)-1,10)
-      p.text(out,'B',bold,9,x(hi)+6,y(low)+1,10)
+      p.text(out,'B',bold,9,x(hi)+6,y(level)+1,10)
     }
   }
   if(a)for(const r of a.rows)p.dot(out,x(r.L),y(r.q),2.8)

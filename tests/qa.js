@@ -32,9 +32,10 @@ for(let i=0;i<count;i++){
   if(i===5)Object.assign(info,{department:long,university:long,college:long,supervisor:long,group:'W'.repeat(14)})
   const variable=i>=20
   const ls=!variable?lengths:i===21?[18.5,141.2]:i===22?[72,72,72]:i===23?[9999.998,9999.999]:i===24?[0.001,0.002]:Array.from({length:i%maxRows+1},(_,j)=>11.125+6.75*j)
-  const data=variable?(i%13===0?null:compute(ls.map(l=>[4*Math.sqrt(l),4*Math.sqrt(l)+0.1].map(t=>+t.toFixed(4))),ls)):i%12===3?null:compute(i===9?example.toReversed():i===12?example.map(()=>[40,40]):i===16?example.map(()=>[0.0001,0.0001]):i===17?example.map(()=>[999.9999,999.9999]):example)
+  const cycles=variable?[10,20,15,999,1][i%5]:10
+  const data=variable?(i%13===0?null:compute(ls.map(l=>[cycles*.2*Math.sqrt(l),cycles*.2*Math.sqrt(l)+0.1].map(t=>+t.toFixed(4))),ls,cycles)):i%12===3?null:compute(i===9?example.toReversed():i===12?example.map(()=>[40,40]):i===16?example.map(()=>[0.0001,0.0001]):i===17?example.map(()=>[999.9999,999.9999]):example)
   const d=choose(recent,313905+i*7507)
-  const args={info,training:!variable&&!!data,lengths:ls,data,design:d}
+  const args={info,cycles,training:!variable&&!!data&&![9,12,16,17].includes(i),lengths:ls,data,design:d}
   const before=performance.now()
   try{
     const rep=await renderReport(args), guide=await renderGuide(args,rep)
@@ -57,6 +58,9 @@ for(let i=0;i<count;i++){
     assert.ok(gs.some(t=>t.endsWith('n = '+ls.length)))
     if(data)assert.ok(gs.includes('g = 4π² × '+ls[0]+' / T² ≈ '+fmt(data.rows[0].g)+' cm/s²'))
     const table=rep.pages[rep.pageMap.readings-1]
+    assert.ok(table.some(c=>c.str==='T = t avg / '+cycles))
+    assert.ok(gs.some(t=>t.endsWith('T = t avg / '+cycles)))
+    assert.ok(rep.pages.flat().some(c=>c.str?.includes('Count '+cycles+' complete')))
     for(const val of cells(data,ls).flat().filter(Boolean))assert.ok(table.some(c=>c.str===val))
     for(const [suffix,doc] of [['en',rep],['ar',guide]])await fs.writeFile('qa/batch/'+i+'-'+suffix+'.pdf',doc.bytes)
     if((i+1)%10===0)console.log(i+1,counts)
